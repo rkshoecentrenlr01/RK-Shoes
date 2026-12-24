@@ -302,7 +302,7 @@ export async function sendOrderEmails(order: Order): Promise<boolean> {
   const dispatchPromise = transporter.sendMail({
     from: `"RK Shoe Company — Order Desk" <${user}>`,
     to: receiver,
-    replyTo: order.email,
+    ...(order.email ? { replyTo: order.email } : {}),
     subject: `Order Invoice #${order.id} — ${order.shopName} (${order.totalPairs} Pairs)`,
     text: adminText,
     html: adminHtml,

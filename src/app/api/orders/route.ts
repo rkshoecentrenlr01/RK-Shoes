@@ -41,14 +41,14 @@ export async function POST(req: NextRequest) {
     const notes = (body.notes || "").trim().slice(0, 400) || null;
     const rawItems = Array.isArray(body.items) ? body.items : [];
 
-    if (!shopName || !email || !phone || !city) {
+    if (!shopName || !phone || !city) {
       return NextResponse.json(
-        { error: "Shop name, email, mobile number, and city are required." },
+        { error: "Shop name, mobile number, and city are required." },
         { status: 400 }
       );
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email)) {
+    if (email && !/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email)) {
       return NextResponse.json(
         { error: "Please provide a valid email address with a domain." },
         { status: 400 }

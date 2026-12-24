@@ -52,7 +52,7 @@ export default function CartDrawer() {
       return trimmed ? "" : "Shop / Firm Name is mandatory.";
     }
     if (name === "email") {
-      if (!trimmed) return "Email ID is mandatory.";
+      if (!trimmed) return "";
       if (!EMAIL_REGEX.test(trimmed)) {
         return "Please enter a valid email address with a domain (e.g. shop@gmail.com).";
       }
@@ -363,7 +363,7 @@ export default function CartDrawer() {
                     type="email"
                     maxLength={120}
                     form="direct-order-form"
-                    placeholder="Email ID * (e.g. shop@gmail.com)"
+                    placeholder="Email ID (Optional, e.g. shop@gmail.com)"
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
