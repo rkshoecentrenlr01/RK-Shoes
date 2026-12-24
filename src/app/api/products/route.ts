@@ -33,8 +33,15 @@ export async function GET(req: NextRequest) {
     }
 
     if (category && category !== "All") {
-      params.push(category);
-      conditions.push(`(category = $${params.length} OR $${params.length} = ANY(tags))`);
+      if (category === "Hawai" || category === "Hawaii") {
+        params.push("Hawai", "Hawaii");
+        conditions.push(
+          `(category IN ($${params.length - 1}, $${params.length}) OR $${params.length - 1} = ANY(tags) OR $${params.length} = ANY(tags))`
+        );
+      } else {
+        params.push(category);
+        conditions.push(`(category = $${params.length} OR $${params.length} = ANY(tags))`);
+      }
     }
 
     if (status && status !== "All") {
