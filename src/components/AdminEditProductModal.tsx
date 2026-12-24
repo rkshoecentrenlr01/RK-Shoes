@@ -19,8 +19,10 @@ const CATEGORIES: CategoryName[] = [
   "Womens",
   "EVA",
   "Shoes",
-  "Hawaii",
+  "Hawai",
   "Boys",
+  "Girls",
+  "Kids",
 ];
 const STATUSES: { value: StockStatus; label: string }[] = [
   { value: "AVAILABLE", label: "Available" },

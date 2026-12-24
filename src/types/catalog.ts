@@ -7,8 +7,10 @@ export type CategoryName =
   | "Womens"
   | "EVA"
   | "Shoes"
-  | "Hawaii"
-  | "Boys";
+  | "Hawai"
+  | "Boys"
+  | "Girls"
+  | "Kids";
 
 export const ALL_BRANDS: BrandName[] = [
   "Walkaroo",
@@ -22,8 +24,10 @@ export const ALL_CATEGORIES: CategoryName[] = [
   "Womens",
   "EVA",
   "Shoes",
-  "Hawaii",
+  "Hawai",
   "Boys",
+  "Girls",
+  "Kids",
 ];
 
 export interface Product {

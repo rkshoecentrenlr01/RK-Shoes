@@ -39,8 +39,10 @@ const CATEGORIES: ("All" | CategoryName)[] = [
   "Womens",
   "EVA",
   "Shoes",
-  "Hawaii",
+  "Hawai",
   "Boys",
+  "Girls",
+  "Kids",
 ];
 
 const STATUS_BADGE: Record<

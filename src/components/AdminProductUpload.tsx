@@ -29,8 +29,10 @@ const CATEGORY_OPTIONS: CategoryName[] = [
   "Womens",
   "EVA",
   "Shoes",
-  "Hawaii",
+  "Hawai",
   "Boys",
+  "Girls",
+  "Kids",
 ];
 
 function readFileAsDataURL(file: File): Promise<string> {
@@ -52,13 +54,15 @@ function normalizeBrand(val: unknown): BrandName {
 
 function normalizeCategory(val: unknown): CategoryName {
   const s = String(val || "").trim().toLowerCase();
-  if (s.includes("boy") || s.includes("kid")) return "Boys";
+  if (s.includes("girl")) return "Girls";
+  if (s.includes("kid") || s.includes("child")) return "Kids";
+  if (s.includes("boy")) return "Boys";
   if (s.includes("women") || s.includes("ladies")) return "Womens";
   if (s.includes("clog") || s.includes("eva") || s.includes("slide"))
     return "EVA";
   if (s.includes("sport") || s.includes("casual") || s.includes("shoe"))
     return "Shoes";
-  if (s.includes("hawaii") || s.includes("flip")) return "Hawaii";
+  if (s.includes("hawai") || s.includes("flip")) return "Hawai";
   return "Mens";
 }
 
