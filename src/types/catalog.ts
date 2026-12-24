@@ -1,13 +1,30 @@
-export type BrandName = "Walkaroo" | "VKC" | "Paragon";
+export type BrandName = "Walkaroo" | "VKC" | "Paragon" | "Others";
 
 export type StockStatus = "AVAILABLE" | "LOW_STOCK" | "OUT_OF_STOCK";
 
 export type CategoryName =
-  | "Men's Sandals"
-  | "Women's Comfort"
-  | "EVA Clogs & Slides"
-  | "Sports & Casual"
-  | "Daily Hawaii";
+  | "Mens"
+  | "Womens"
+  | "EVA"
+  | "Shoes"
+  | "Hawaii"
+  | "Boys";
+
+export const ALL_BRANDS: BrandName[] = [
+  "Walkaroo",
+  "VKC",
+  "Paragon",
+  "Others",
+];
+
+export const ALL_CATEGORIES: CategoryName[] = [
+  "Mens",
+  "Womens",
+  "EVA",
+  "Shoes",
+  "Hawaii",
+  "Boys",
+];
 
 export interface Product {
   id: string;
@@ -15,6 +32,7 @@ export interface Product {
   name: string;
   brand: BrandName;
   category: CategoryName;
+  tags?: CategoryName[];
   mrp?: number;
   wholesalePrice?: number;
   packSize?: number;
@@ -55,5 +73,26 @@ export interface Order {
   items: OrderItem[];
   totalPairs: number;
   status: OrderStatus;
+  createdAt: string;
+}
+
+export interface MonthlyOrderReport {
+  reportMonth: string; // e.g. "2026-01"
+  label: string;       // e.g. "January 2026"
+  orderCount: number;
+  totalPairs: number;
+  createdAt: string;
+}
+
+export interface SiteAnnouncement {
+  text: string;
+  enabled: boolean;
+}
+
+export interface CelebrationPoster {
+  id: number;
+  imageUrl: string;
+  publicId: string;
+  title: string;
   createdAt: string;
 }

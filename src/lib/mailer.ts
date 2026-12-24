@@ -24,7 +24,12 @@ function formatOrderDate(iso: string): string {
   }
 }
 
-export function buildOrderInvoiceHtml(order: Order, hasLogoCid: boolean): string {
+export function buildOrderInvoiceHtml(
+  order: Order,
+  hasLogoCid: boolean,
+  options: { showOrderId?: boolean } = {}
+): string {
+  const showOrderId = options.showOrderId ?? true;
   const formattedDate = formatOrderDate(order.createdAt);
 
   const rowsHtml = order.items
@@ -76,7 +81,7 @@ export function buildOrderInvoiceHtml(order: Order, hasLogoCid: boolean): string
     <head>
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>Order Invoice #${escapeHtml(order.id)}</title>
+      <title>${showOrderId ? `Order Invoice #${escapeHtml(order.id)}` : "Order Confirmed — RK Shoe Company"}</title>
     </head>
     <body style="margin:0;padding:24px 12px;background-color:#f4f4f5;font-family:'Segoe UI',Arial,Helvetica,sans-serif;color:#141414;">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:720px;margin:0 auto;background:#ffffff;border:1px solid #d4d4d8;border-top:5px solid #D3122A;border-collapse:collapse;">
@@ -101,16 +106,23 @@ export function buildOrderInvoiceHtml(order: Order, hasLogoCid: boolean): string
                 </td>
                 <td style="vertical-align:top;text-align:right;width:195px;">
                   <div style="font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#D3122A;">
-                    Wholesale Order
+                    ${showOrderId ? "Wholesale Order" : "Order Confirmed"}
                   </div>
                   <div style="font-size:22px;font-weight:800;letter-spacing:0.5px;color:#141414;line-height:1.15;margin-top:1px;">
                     INVOICE
                   </div>
                   <table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:10px;margin-left:auto;border:1px solid #e4e4e7;background:#fafafa;">
-                    <tr>
+                    ${
+                      showOrderId
+                        ? `<tr>
                       <td style="padding:4px 8px;font-size:10px;font-weight:700;text-transform:uppercase;color:#71717a;border-bottom:1px solid #e4e4e7;text-align:left;">Order No.</td>
                       <td style="padding:4px 8px;font-size:11px;font-weight:800;color:#141414;border-bottom:1px solid #e4e4e7;text-align:right;white-space:nowrap;">#${escapeHtml(order.id)}</td>
-                    </tr>
+                    </tr>`
+                        : `<tr>
+                      <td style="padding:4px 8px;font-size:10px;font-weight:700;text-transform:uppercase;color:#71717a;border-bottom:1px solid #e4e4e7;text-align:left;">Status</td>
+                      <td style="padding:4px 8px;font-size:11px;font-weight:800;color:#059669;border-bottom:1px solid #e4e4e7;text-align:right;white-space:nowrap;">Confirmed</td>
+                    </tr>`
+                    }
                     <tr>
                       <td style="padding:4px 8px;font-size:10px;font-weight:700;text-transform:uppercase;color:#71717a;text-align:left;">Date</td>
                       <td style="padding:4px 8px;font-size:11px;color:#27272a;text-align:right;white-space:nowrap;">${escapeHtml(formattedDate)}</td>
@@ -213,7 +225,11 @@ export function buildOrderInvoiceHtml(order: Order, hasLogoCid: boolean): string
   `;
 }
 
-export function buildOrderInvoiceText(order: Order): string {
+export function buildOrderInvoiceText(
+  order: Order,
+  options: { showOrderId?: boolean } = {}
+): string {
+  const showOrderId = options.showOrderId ?? true;
   const lines = order.items.map((item, idx) => {
     const sizes = Object.entries(item.sizeQuantities || {})
       .filter(([, q]) => q > 0)
@@ -223,7 +239,9 @@ export function buildOrderInvoiceText(order: Order): string {
   });
 
   return [
-    `RK SHOE COMPANY — WHOLESALE ORDER INVOICE #${order.id}`,
+    showOrderId
+      ? `RK SHOE COMPANY — WHOLESALE ORDER INVOICE #${order.id}`
+      : `RK SHOE COMPANY — ORDER CONFIRMED`,
     `Date: ${formatOrderDate(order.createdAt)}`,
     `Client: ${order.shopName} (${order.city})`,
     `Contact: ${order.phone} | Email: ${order.email}`,
@@ -264,8 +282,11 @@ export async function sendOrderEmails(order: Order): Promise<boolean> {
   );
   const hasLogo = fs.existsSync(logoPath);
 
-  const html = buildOrderInvoiceHtml(order, hasLogo);
-  const text = buildOrderInvoiceText(order);
+  const adminHtml = buildOrderInvoiceHtml(order, hasLogo, { showOrderId: true });
+  const adminText = buildOrderInvoiceText(order, { showOrderId: true });
+
+  const customerHtml = buildOrderInvoiceHtml(order, hasLogo, { showOrderId: false });
+  const customerText = buildOrderInvoiceText(order, { showOrderId: false });
 
   const attachments = hasLogo
     ? [
@@ -277,30 +298,95 @@ export async function sendOrderEmails(order: Order): Promise<boolean> {
       ]
     : [];
 
-  // 1. Send to Client Dispatch Desk
+  // 1. Send to Client Dispatch Desk (includes sequential Order ID e.g. #RK-01)
   const dispatchPromise = transporter.sendMail({
     from: `"RK Shoe Company — Order Desk" <${user}>`,
     to: receiver,
     replyTo: order.email,
     subject: `Order Invoice #${order.id} — ${order.shopName} (${order.totalPairs} Pairs)`,
-    text,
-    html,
+    text: adminText,
+    html: adminHtml,
     attachments,
   });
 
-  // 2. Send Confirmation Copy to Customer
+  // 2. Send Confirmation Copy to Customer ("Order Confirmed" — no Order ID exposed)
   const customerPromise =
     order.email && order.email.toLowerCase() !== receiver.toLowerCase()
       ? transporter.sendMail({
           from: `"RK Shoe Company" <${user}>`,
           to: order.email,
-          subject: `Order Invoice #${order.id} — RK Shoe Company`,
-          text,
-          html,
+          subject: `Order Confirmed — RK Shoe Company`,
+          text: customerText,
+          html: customerHtml,
           attachments,
         })
       : Promise.resolve();
 
   await Promise.all([dispatchPromise, customerPromise]);
+  return true;
+}
+
+export async function sendContactEnquiryEmail(enquiry: {
+  shopName: string;
+  ownerName: string;
+  phone: string;
+  city: string;
+  gstin?: string;
+  brandInterest: string;
+  message?: string;
+}): Promise<boolean> {
+  const host = process.env.SMTP_HOST || "smtp.gmail.com";
+  const port = Number(process.env.SMTP_PORT || "465");
+  const user = (process.env.SMTP_USER || "").trim();
+  const pass = (process.env.SMTP_PASS || "").replace(/\s+/g, "");
+  const receiver = (process.env.ORDER_RECEIVER_EMAIL || user).trim();
+
+  if (!user || !pass) {
+    console.warn("SMTP_USER or SMTP_PASS is missing; skipping contact email.");
+    return false;
+  }
+
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    auth: { user, pass },
+  });
+
+  const html = `
+    <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #d4d4d8;border-top:5px solid #D3122A;background:#ffffff;padding:24px;color:#141414;">
+      <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#D3122A;">New Wholesale Enquiry</div>
+      <h2 style="margin:4px 0 16px;font-size:20px;color:#141414;">RK Shoe Company — Contact Form</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <tr><td style="padding:8px;border:1px solid #e4e4e7;background:#fafafa;font-weight:700;width:36%;">Shop / Firm Name</td><td style="padding:8px;border:1px solid #e4e4e7;">${escapeHtml(enquiry.shopName)}</td></tr>
+        <tr><td style="padding:8px;border:1px solid #e4e4e7;background:#fafafa;font-weight:700;">Contact Person</td><td style="padding:8px;border:1px solid #e4e4e7;">${escapeHtml(enquiry.ownerName)}</td></tr>
+        <tr><td style="padding:8px;border:1px solid #e4e4e7;background:#fafafa;font-weight:700;">Mobile / WhatsApp</td><td style="padding:8px;border:1px solid #e4e4e7;">${escapeHtml(enquiry.phone)}</td></tr>
+        <tr><td style="padding:8px;border:1px solid #e4e4e7;background:#fafafa;font-weight:700;">City / District</td><td style="padding:8px;border:1px solid #e4e4e7;">${escapeHtml(enquiry.city)}</td></tr>
+        <tr><td style="padding:8px;border:1px solid #e4e4e7;background:#fafafa;font-weight:700;">GSTIN</td><td style="padding:8px;border:1px solid #e4e4e7;">${escapeHtml(enquiry.gstin || "Not provided")}</td></tr>
+        <tr><td style="padding:8px;border:1px solid #e4e4e7;background:#fafafa;font-weight:700;">Brand Interest</td><td style="padding:8px;border:1px solid #e4e4e7;">${escapeHtml(enquiry.brandInterest)}</td></tr>
+        <tr><td style="padding:8px;border:1px solid #e4e4e7;background:#fafafa;font-weight:700;vertical-align:top;">Message</td><td style="padding:8px;border:1px solid #e4e4e7;white-space:pre-line;">${escapeHtml(enquiry.message || "—")}</td></tr>
+      </table>
+    </div>
+  `;
+
+  const text = [
+    "RK SHOE COMPANY — NEW WHOLESALE ENQUIRY",
+    `Shop / Firm: ${enquiry.shopName}`,
+    `Contact Person: ${enquiry.ownerName}`,
+    `Mobile: ${enquiry.phone}`,
+    `City: ${enquiry.city}`,
+    `GSTIN: ${enquiry.gstin || "Not provided"}`,
+    `Brand Interest: ${enquiry.brandInterest}`,
+    `Message: ${enquiry.message || "-"}`,
+  ].join("\n");
+
+  await transporter.sendMail({
+    from: `"RK Shoe Company — Enquiry Desk" <${user}>`,
+    to: receiver,
+    subject: `New Wholesale Enquiry — ${enquiry.shopName} (${enquiry.city})`,
+    text,
+    html,
+  });
+
   return true;
 }

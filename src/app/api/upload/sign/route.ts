@@ -1,9 +1,14 @@
 import crypto from "node:crypto";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-export async function POST() {
+const ALLOWED_FOLDERS: Record<string, string> = {
+  products: "rk-shoes/products",
+  banners: "rk-shoes/banners",
+};
+
+export async function POST(req: NextRequest) {
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
   const apiKey = process.env.CLOUDINARY_API_KEY;
   const apiSecret = process.env.CLOUDINARY_API_SECRET;
@@ -18,8 +23,18 @@ export async function POST() {
     );
   }
 
+  let folderKey = "products";
+  try {
+    const body = (await req.json().catch(() => ({}))) as { folder?: string };
+    if (body.folder && ALLOWED_FOLDERS[body.folder]) {
+      folderKey = body.folder;
+    }
+  } catch {
+    // default to products
+  }
+
   const timestamp = Math.round(Date.now() / 1000);
-  const folder = "rk-shoes/products";
+  const folder = ALLOWED_FOLDERS[folderKey];
 
   // Cloudinary signature requires parameters sorted alphabetically
   const paramsToSign = `folder=${folder}&timestamp=${timestamp}`;

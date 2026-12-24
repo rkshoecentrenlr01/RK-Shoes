@@ -13,6 +13,7 @@ import {
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   const [formError, setFormError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formData, setFormData] = useState({
@@ -67,7 +68,7 @@ export default function ContactPage() {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError("");
 
@@ -86,14 +87,31 @@ export default function ContactPage() {
     }
 
     setFieldErrors({});
-    setSubmitted(true);
+    setIsSending(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setFormError(data.error || "Failed to send enquiry. Please try again.");
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setFormError("Unable to send enquiry right now. Please try WhatsApp or call us.");
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
     <div className="bg-white">
       {/* Header */}
       <section className="bg-brand-red-light/50 border-b border-zinc-200 py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
           <span className="inline-block text-xs font-bold uppercase tracking-widest text-brand-red">
             Partner Support &amp; Dispatch Desk
           </span>
@@ -108,7 +126,7 @@ export default function ContactPage() {
       </section>
 
       {/* Main Content */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <section className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 lg:grid-cols-12 gap-10">
         {/* Form Column */}
         <div className="lg:col-span-7">
           <div className="p-6 sm:p-8 rounded-2xl border border-zinc-200 bg-white shadow-sm">
@@ -353,10 +371,11 @@ export default function ContactPage() {
 
                 <button
                   type="submit"
-                  className="w-full sm:w-auto px-7 py-3 rounded-xl bg-brand-red hover:bg-brand-red-dark text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-colors"
+                  disabled={isSending}
+                  className="w-full sm:w-auto px-7 py-3 rounded-xl bg-brand-red hover:bg-brand-red-dark disabled:opacity-60 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-colors"
                 >
                   <Send className="w-4 h-4" />
-                  Submit Wholesale Enquiry
+                  {isSending ? "Sending Enquiry..." : "Submit Wholesale Enquiry"}
                 </button>
               </form>
             )}

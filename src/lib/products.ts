@@ -6,6 +6,7 @@ export interface ProductRow {
   name: string;
   brand: string;
   category: string;
+  tags?: string[] | null;
   mrp: number | null;
   pack_size: number;
   size_range: string;
@@ -38,6 +39,10 @@ export function mapProductRow(row: ProductRow): Product {
     name: row.name,
     brand: row.brand as BrandName,
     category: row.category as CategoryName,
+    tags:
+      Array.isArray(row.tags) && row.tags.length > 0
+        ? (row.tags as CategoryName[])
+        : [row.category as CategoryName],
     mrp: typeof row.mrp === "number" ? row.mrp : undefined,
     packSize: row.pack_size,
     sizeRange: row.size_range,

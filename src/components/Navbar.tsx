@@ -21,7 +21,7 @@ export default function Navbar() {
     <>
       {/* Mobile & Tablet Top Sticky Red Bar (< 1024px) */}
       <header className="sticky top-0 z-40 w-full bg-brand-red text-white shadow-md lg:hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5 group min-w-0">
             <div className="bg-white rounded-full p-1.5 shadow-sm shrink-0 overflow-hidden">
               <img
@@ -58,7 +58,7 @@ export default function Navbar() {
 
       {/* Desktop / System View: Design 1 — Seamless Two-Tone Floating Bar (>= 1024px) */}
       <header className="hidden lg:block sticky top-3 z-40 w-full px-6">
-        <div className="max-w-7xl mx-auto rounded-full bg-brand-red shadow-xl shadow-brand-red/20 border border-red-400/30 flex items-center justify-between overflow-hidden p-1.5">
+        <div className="max-w-[1600px] mx-auto rounded-full bg-brand-red shadow-xl shadow-brand-red/20 border border-red-400/30 flex items-center justify-between overflow-hidden p-1.5">
           {/* Left: Circular Logo + White Wordmark on Red Bar */}
           <Link
             href="/"
@@ -133,7 +133,7 @@ export default function Navbar() {
       {/* Mobile & Tablet Floating Bottom Glass Dock (< 1024px, Boothum-style) */}
       <nav
         aria-label="Mobile and tablet bottom navigation"
-        className="fixed bottom-3 left-1/2 z-40 flex w-[calc(100%-1rem)] max-w-md -translate-x-1/2 items-center justify-between gap-0.5 sm:gap-1 rounded-full border border-red-400/40 bg-brand-red/95 px-1.5 sm:px-2.5 py-1.5 sm:py-2 text-white shadow-xl shadow-black/20 backdrop-blur-xl lg:hidden"
+        className="fixed bottom-10 left-1/2 z-40 flex w-[calc(100%-1rem)] max-w-md -translate-x-1/2 items-center justify-between gap-0.5 sm:gap-1 rounded-full border border-red-400/40 bg-brand-red/95 px-1.5 sm:px-2.5 py-1.5 sm:py-2 text-white shadow-xl shadow-black/20 backdrop-blur-xl lg:hidden"
       >
         {NAV_LINKS.map((link) => {
           const active = pathname === link.href;

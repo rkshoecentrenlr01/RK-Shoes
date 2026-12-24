@@ -10,15 +10,17 @@ import {
 } from "@/types/catalog";
 import { parseSizeList } from "@/lib/sizes";
 import { uploadImageToCloudinary } from "@/lib/cloudinary";
+import { removeBackgroundToPng } from "@/lib/removeBg";
 import { updateProduct } from "@/services/adminService";
 
-const BRANDS: BrandName[] = ["Walkaroo", "VKC", "Paragon"];
+const BRANDS: BrandName[] = ["Walkaroo", "VKC", "Paragon", "Others"];
 const CATEGORIES: CategoryName[] = [
-  "Men's Sandals",
-  "Women's Comfort",
-  "EVA Clogs & Slides",
-  "Sports & Casual",
-  "Daily Hawaii",
+  "Mens",
+  "Womens",
+  "EVA",
+  "Shoes",
+  "Hawaii",
+  "Boys",
 ];
 const STATUSES: { value: StockStatus; label: string }[] = [
   { value: "AVAILABLE", label: "Available" },
@@ -43,6 +45,9 @@ export default function AdminEditProductModal({
   const [name, setName] = useState(product.name);
   const [brand, setBrand] = useState<BrandName>(product.brand);
   const [category, setCategory] = useState<CategoryName>(product.category);
+  const [selectedTags, setSelectedTags] = useState<CategoryName[]>(
+    product.tags && product.tags.length > 0 ? product.tags : [product.category]
+  );
   const [mrp, setMrp] = useState(product.mrp ? String(product.mrp) : "");
   const [sizeRange, setSizeRange] = useState(product.sizeRange);
   const [colorsInput, setColorsInput] = useState(product.colors.join(", "));
@@ -58,6 +63,8 @@ export default function AdminEditProductModal({
     product.colors[0] || "Standard"
   );
   const [uploading, setUploading] = useState(false);
+  const [autoCutout, setAutoCutout] = useState(true);
+  const [uploadStatus, setUploadStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -115,7 +122,15 @@ export default function AdminEditProductModal({
     setErrorMsg("");
     try {
       const uploadedUrls: string[] = [];
-      for (const file of files) {
+      for (let i = 0; i < files.length; i++) {
+        let file = files[i];
+        const prefix = files.length > 1 ? `[${i + 1}/${files.length}] ` : "";
+        if (autoCutout) {
+          file = await removeBackgroundToPng(file, (msg) =>
+            setUploadStatus(`${prefix}${msg}`)
+          );
+        }
+        setUploadStatus(`${prefix}Uploading to Cloudinary...`);
         const url = await uploadImageToCloudinary(file);
         uploadedUrls.push(url);
       }
@@ -124,6 +139,7 @@ export default function AdminEditProductModal({
       setErrorMsg(err instanceof Error ? err.message : "Image upload failed.");
     } finally {
       setUploading(false);
+      setUploadStatus("");
       e.target.value = "";
     }
   };
@@ -143,6 +159,7 @@ export default function AdminEditProductModal({
         name: name.trim(),
         brand,
         category,
+        tags: selectedTags.length > 0 ? selectedTags : [category],
         mrp: Number.isFinite(mrpNum) && mrpNum > 0 ? Math.round(mrpNum) : undefined,
         sizeRange: sizeRange.trim() || "6 - 10",
         colors: parsedColors,
@@ -317,6 +334,40 @@ export default function AdminEditProductModal({
                 </div>
               </div>
 
+              <div className="space-y-1.5">
+                <span className="block text-xs font-bold text-brand-ink">
+                  Category Tags (select one or more)
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {CATEGORIES.map((tag) => {
+                    const active = selectedTags.includes(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => {
+                          setSelectedTags((prev) => {
+                            const next = prev.includes(tag)
+                              ? prev.filter((t) => t !== tag)
+                              : [...prev, tag];
+                            const safe = next.length > 0 ? next : [tag];
+                            if (!safe.includes(category)) setCategory(safe[0]);
+                            return safe;
+                          });
+                        }}
+                        className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
+                          active
+                            ? "bg-brand-red text-white border-brand-red"
+                            : "bg-white text-zinc-600 border-zinc-200 hover:border-brand-red"
+                        }`}
+                      >
+                        {tag}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block text-xs font-bold text-brand-ink mb-1">
@@ -379,7 +430,7 @@ export default function AdminEditProductModal({
                       ) : (
                         <Upload className="w-3.5 h-3.5" />
                       )}
-                      {uploading ? "Uploading..." : "Add Image"}
+                      {uploading ? (uploadStatus || "Processing...") : "Add Image"}
                       <input
                         type="file"
                         accept="image/*"
@@ -392,11 +443,29 @@ export default function AdminEditProductModal({
                   )}
                 </div>
 
+                {images.length < 4 && (
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={autoCutout}
+                      onChange={(e) => setAutoCutout(e.target.checked)}
+                      className="w-3.5 h-3.5 accent-brand-red rounded"
+                    />
+                    <span>Auto-remove background (transparent PNG cutout)</span>
+                  </label>
+                )}
+
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   {images.map((url, idx) => (
                     <div
                       key={`${url}-${idx}`}
-                      className="relative rounded-xl border border-zinc-200 bg-zinc-50 p-2 aspect-square flex items-center justify-center overflow-hidden"
+                      style={{
+                        backgroundColor: "#FFFFFF",
+                        backgroundImage: "url('/images/bg-card.svg')",
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                      }}
+                      className="relative rounded-xl border border-zinc-200 p-2 aspect-square flex items-center justify-center overflow-hidden"
                     >
                       <img
                         src={url}

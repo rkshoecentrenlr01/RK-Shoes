@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
 
     if (category && category !== "All") {
       params.push(category);
-      conditions.push(`category = $${params.length}`);
+      conditions.push(`(category = $${params.length} OR $${params.length} = ANY(tags))`);
     }
 
     if (status && status !== "All") {
@@ -72,7 +72,7 @@ export async function GET(req: NextRequest) {
     const dataParams = [...params, limit, offset];
     const dataQuery = `
       SELECT
-        id, sku, name, brand, category, mrp, pack_size, size_range,
+        id, sku, name, brand, category, tags, mrp, pack_size, size_range,
         colors, stock_matrix, status, images, is_new_arrival, is_best_seller, description
       FROM products
       ${whereClause}

@@ -1,4 +1,4 @@
-import { Order, OrderItem } from "@/types/catalog";
+import { OrderItem } from "@/types/catalog";
 
 export interface SubmitOrderPayload {
   shopName: string;
@@ -9,7 +9,9 @@ export interface SubmitOrderPayload {
   items: OrderItem[];
 }
 
-export async function submitOrder(payload: SubmitOrderPayload): Promise<Order> {
+export async function submitOrder(
+  payload: SubmitOrderPayload
+): Promise<{ ok: boolean; message: string; emailSent: boolean }> {
   const res = await fetch("/api/orders", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -18,13 +20,18 @@ export async function submitOrder(payload: SubmitOrderPayload): Promise<Order> {
 
   const data = (await res.json().catch(() => ({}))) as {
     ok?: boolean;
-    order?: Order;
+    message?: string;
+    emailSent?: boolean;
     error?: string;
   };
 
-  if (!res.ok || !data.order) {
+  if (!res.ok || !data.ok) {
     throw new Error(data.error || "Failed to submit order to dispatch.");
   }
 
-  return data.order;
+  return {
+    ok: true,
+    message: data.message || "Order Confirmed",
+    emailSent: Boolean(data.emailSent),
+  };
 }

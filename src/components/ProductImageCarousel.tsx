@@ -92,7 +92,7 @@ export default function ProductImageCarousel({
         src={safeImages[index]}
         alt={`${alt} (${index + 1}/${count})`}
         onClick={onImageClick}
-        className={`w-full h-full object-contain transition-all duration-300 ${
+        className={`w-full h-full object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.13)] transition-all duration-300 ${
           onImageClick ? "cursor-pointer" : ""
         } ${isMuted ? "opacity-55 grayscale-[35%]" : "group-hover:scale-105"}`}
       />

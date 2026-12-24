@@ -11,6 +11,7 @@ interface BulkProductInput {
   name?: string;
   brand?: string;
   category?: string;
+  tags?: string[];
   mrp?: number | string | null;
   sizeRange?: string;
   colors?: string[];
@@ -32,7 +33,6 @@ export async function POST(req: NextRequest) {
     }
 
     const sql = getSql();
-    await sql`ALTER TABLE products ADD COLUMN IF NOT EXISTS mrp INTEGER`;
 
     let upsertedCount = 0;
     const skipped: string[] = [];
@@ -46,7 +46,11 @@ export async function POST(req: NextRequest) {
       }
 
       const brand = String(r.brand || "Walkaroo").trim();
-      const category = String(r.category || "Men's Sandals").trim();
+      const category = String(r.category || "Mens").trim();
+      const tags =
+        Array.isArray(r.tags) && r.tags.length > 0
+          ? [...new Set(r.tags.map((t) => String(t).trim()).filter(Boolean))]
+          : [category];
       const mrpNum = Number(r.mrp);
       const mrp = Number.isFinite(mrpNum) && mrpNum > 0 ? Math.round(mrpNum) : null;
       const sizeRange = String(r.sizeRange || "6 - 10").trim();
@@ -66,17 +70,18 @@ export async function POST(req: NextRequest) {
 
       await sql`
         INSERT INTO products (
-          sku, name, brand, category, mrp, pack_size, size_range,
+          sku, name, brand, category, tags, mrp, pack_size, size_range,
           colors, status, images, is_new_arrival, is_best_seller, description
         )
         VALUES (
-          ${sku}, ${name}, ${brand}, ${category}, ${mrp}, ${1}, ${sizeRange},
+          ${sku}, ${name}, ${brand}, ${category}, ${tags}, ${mrp}, ${1}, ${sizeRange},
           ${colors}, ${status}, ${images}, ${true}, ${false}, ${description}
         )
         ON CONFLICT (sku) DO UPDATE SET
           name = EXCLUDED.name,
           brand = EXCLUDED.brand,
           category = EXCLUDED.category,
+          tags = EXCLUDED.tags,
           mrp = EXCLUDED.mrp,
           size_range = EXCLUDED.size_range,
           colors = EXCLUDED.colors,

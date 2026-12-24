@@ -5,7 +5,7 @@ import { Phone, Mail, MapPin } from "lucide-react";
 export default function Footer() {
   return (
     <footer className="mt-16 bg-brand-red text-white rounded-t-3xl sm:rounded-t-[2.5rem] overflow-hidden shadow-[0_-10px_40px_-15px_rgba(211,18,42,0.35)]">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-12 sm:pt-14 pb-6">
+      <div className="max-w-[1600px] mx-auto px-5 sm:px-8 pt-12 sm:pt-14 pb-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10">
           {/* Brand Summary */}
           <div className="md:col-span-2 space-y-3">

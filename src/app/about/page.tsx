@@ -54,7 +54,7 @@ export default function AboutPage() {
     <div className="bg-white">
       {/* Hero Banner (Image Top on Mobile/Tablet, Right on Desktop) */}
       <section className="relative bg-gradient-to-b from-brand-red-light/60 via-white to-white border-b border-zinc-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div className="order-2 lg:order-1 lg:col-span-6 space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-red-200 text-brand-red text-xs font-bold uppercase tracking-wider shadow-sm">
               <span className="w-2 h-2 rounded-full bg-brand-red animate-pulse" />
@@ -130,7 +130,7 @@ export default function AboutPage() {
       </section>
 
       {/* Why We Built This Portal */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <section className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         <div className="lg:col-span-6 space-y-4 sm:space-y-5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 text-brand-ink text-xs font-bold uppercase tracking-wider">
             <Award className="w-3.5 h-3.5 text-brand-red" />
@@ -189,7 +189,7 @@ export default function AboutPage() {
 
       {/* Brand Partnerships */}
       <section className="bg-zinc-50 border-t border-zinc-200 py-10 sm:py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-6 sm:mb-8">
             <span className="text-xs font-bold uppercase tracking-widest text-brand-red">
               Our Brands

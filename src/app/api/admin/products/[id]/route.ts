@@ -12,6 +12,7 @@ interface UpdateProductBody {
   name?: string;
   brand?: BrandName;
   category?: CategoryName;
+  tags?: CategoryName[];
   mrp?: number;
   sizeRange?: string;
   colors?: string[];
@@ -53,6 +54,10 @@ export async function PATCH(
     if (body.category !== undefined) {
       values.push(body.category);
       updates.push(`category = $${values.length}`);
+    }
+    if (Array.isArray(body.tags) && body.tags.length > 0) {
+      values.push([...new Set(body.tags.map((t) => String(t).trim()).filter(Boolean))]);
+      updates.push(`tags = $${values.length}`);
     }
     if (body.mrp !== undefined) {
       const m = Number(body.mrp) > 0 ? Math.round(Number(body.mrp)) : null;
@@ -106,13 +111,12 @@ export async function PATCH(
     values.push(productId);
 
     const sql = getSql();
-    await sql`ALTER TABLE products ADD COLUMN IF NOT EXISTS stock_matrix JSONB NOT NULL DEFAULT '{}'::jsonb`;
     const query = `
       UPDATE products
       SET ${updates.join(", ")}
       WHERE id = $${values.length}
       RETURNING
-        id, sku, name, brand, category, mrp, pack_size, size_range,
+        id, sku, name, brand, category, tags, mrp, pack_size, size_range,
         colors, stock_matrix, status, images, is_new_arrival, is_best_seller, description
     `;
 

@@ -32,16 +32,16 @@ export default function CartDrawer() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
-  const [submittedOrderId, setSubmittedOrderId] = useState<string | null>(null);
-  const [toastOrderId, setToastOrderId] = useState<string | null>(null);
+  const [orderConfirmed, setOrderConfirmed] = useState(false);
+  const [showToast, setShowToast] = useState(false);
 
   useEffect(() => {
-    if (!toastOrderId) return;
-    const timer = setTimeout(() => setToastOrderId(null), 4500);
+    if (!showToast) return;
+    const timer = setTimeout(() => setShowToast(false), 4500);
     return () => clearTimeout(timer);
-  }, [toastOrderId]);
+  }, [showToast]);
 
-  if (!isCartOpen && !toastOrderId) return null;
+  if (!isCartOpen && !showToast) return null;
 
   const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
   const PHONE_REGEX = /^[6-9]\d{9}$/;
@@ -117,7 +117,7 @@ export default function CartDrawer() {
         totalPairs: sumSizeQuantities(item.sizeQuantities),
       }));
 
-      const order = await submitOrder({
+      await submitOrder({
         shopName: shopName.trim(),
         email: trimmedEmail,
         phone: phoneDigits,
@@ -126,8 +126,8 @@ export default function CartDrawer() {
       });
 
       clearCart();
-      setSubmittedOrderId(order.id);
-      setToastOrderId(order.id);
+      setOrderConfirmed(true);
+      setShowToast(true);
       setShopName("");
       setEmail("");
       setPhone("");
@@ -143,8 +143,8 @@ export default function CartDrawer() {
 
   return (
     <>
-      {/* Order Success Toast Notification */}
-      {toastOrderId && (
+      {/* Order Confirmed Toast Notification */}
+      {showToast && (
         <div
           role="status"
           aria-live="polite"
@@ -153,15 +153,15 @@ export default function CartDrawer() {
           <CheckCircle2 className="w-5 h-5 shrink-0 text-white" />
           <div className="flex-1 min-w-0">
             <p className="text-xs font-extrabold uppercase tracking-wider">
-              Order Placed Successfully
+              Order Confirmed
             </p>
             <p className="text-xs text-emerald-50 truncate">
-              Ref: <strong>{toastOrderId}</strong> — sent to dispatch desk.
+              Your order has been sent to our dispatch desk.
             </p>
           </div>
           <button
             type="button"
-            onClick={() => setToastOrderId(null)}
+            onClick={() => setShowToast(false)}
             className="p-1 rounded-lg hover:bg-emerald-700/60 shrink-0"
             aria-label="Dismiss notification"
           >
@@ -176,7 +176,7 @@ export default function CartDrawer() {
       <div
         className="fixed inset-0 bg-black/40 backdrop-blur-[2px] transition-opacity"
         onClick={() => {
-          setSubmittedOrderId(null);
+          setOrderConfirmed(false);
           setIsCartOpen(false);
         }}
       />
@@ -201,7 +201,7 @@ export default function CartDrawer() {
           <button
             type="button"
             onClick={() => {
-              setSubmittedOrderId(null);
+              setOrderConfirmed(false);
               setIsCartOpen(false);
             }}
             className="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-brand-ink transition-colors"
@@ -213,26 +213,22 @@ export default function CartDrawer() {
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-4">
-          {submittedOrderId ? (
+          {orderConfirmed ? (
             <div className="py-10 text-center space-y-4">
               <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
               <h3 className="text-xl font-bold text-brand-ink">
-                Order Placed Successfully!
+                Order Confirmed!
               </h3>
               <p className="text-sm text-zinc-600 max-w-xs mx-auto">
-                Order Reference{" "}
-                <span className="font-bold text-brand-ink">
-                  {submittedOrderId}
-                </span>{" "}
-                has been sent to our dispatch desk. Confirmation will be shared
-                shortly.
+                Thank you! Your order has been sent to our dispatch desk. A
+                confirmation email has been sent to your inbox.
               </p>
               <button
                 type="button"
                 onClick={() => {
-                  setSubmittedOrderId(null);
+                  setOrderConfirmed(false);
                   setIsCartOpen(false);
                 }}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brand-red text-white text-sm font-semibold hover:bg-brand-red-dark transition-colors"
@@ -460,7 +456,7 @@ export default function CartDrawer() {
         </div>
 
         {/* Footer Totals & Checkout */}
-        {cart.length > 0 && !submittedOrderId && (
+        {cart.length > 0 && !orderConfirmed && (
           <form
             id="direct-order-form"
             noValidate

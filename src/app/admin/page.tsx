@@ -15,8 +15,18 @@ import {
   MapPin,
   Pencil,
   Trash2,
+  FileText,
+  Download,
+  Megaphone,
 } from "lucide-react";
-import { BrandName, Order, OrderStatus, Product, StockStatus } from "@/types/catalog";
+import {
+  BrandName,
+  MonthlyOrderReport,
+  Order,
+  OrderStatus,
+  Product,
+  StockStatus,
+} from "@/types/catalog";
 import { fetchProducts } from "@/services/productService";
 import {
   deleteProduct,
@@ -26,6 +36,7 @@ import {
 } from "@/services/adminService";
 import AdminProductUpload from "@/components/AdminProductUpload";
 import AdminEditProductModal from "@/components/AdminEditProductModal";
+import AdminSiteSettings from "@/components/AdminSiteSettings";
 import BrandLoader from "@/components/BrandLoader";
 
 const STOCK_OPTIONS: { value: StockStatus; label: string }[] = [
@@ -59,6 +70,9 @@ export default function AdminPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(false);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [latestReport, setLatestReport] = useState<MonthlyOrderReport | null>(
+    null
+  );
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [adminError, setAdminError] = useState("");
 
@@ -69,7 +83,7 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState("");
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<"stock" | "orders">("stock");
+  const [activeTab, setActiveTab] = useState<"stock" | "orders" | "site">("stock");
   const [searchQuery, setSearchQuery] = useState("");
   const [brandFilter, setBrandFilter] = useState<"All" | BrandName>("All");
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -146,7 +160,8 @@ export default function AdminPage() {
     setLoadingOrders(true);
     try {
       const data = await fetchAdminOrders();
-      setOrders(data);
+      setOrders(data.orders);
+      setLatestReport(data.latestReport);
     } catch (err) {
       setAdminError(
         err instanceof Error ? err.message : "Failed to load orders."
@@ -304,7 +319,7 @@ export default function AdminPage() {
 
   return (
     <div className="bg-zinc-50 min-h-[80vh] py-6 sm:py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Admin Top Header */}
         <div className="bg-white rounded-2xl border border-zinc-200 p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -317,6 +332,13 @@ export default function AdminPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <a
+              href="/api/admin/products/export"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download Excel Backup
+            </a>
             <button
               type="button"
               onClick={handleLogout}
@@ -386,6 +408,18 @@ export default function AdminPage() {
             <ClipboardList className="w-4 h-4" />
             Customer Orders ({orders.length})
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("site")}
+            className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap ${
+              activeTab === "site"
+                ? "border-brand-red text-brand-red"
+                : "border-transparent text-zinc-600 hover:text-brand-ink"
+            }`}
+          >
+            <Megaphone className="w-4 h-4" />
+            Site &amp; Banners
+          </button>
         </div>
 
         {/* Tab 1: Stock Availability & Product Upload */}
@@ -413,7 +447,7 @@ export default function AdminPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                {(["All", "Walkaroo", "VKC", "Paragon"] as const).map((b) => (
+                {(["All", "Walkaroo", "VKC", "Paragon", "Others"] as const).map((b) => (
                   <button
                     key={b}
                     type="button"
@@ -532,13 +566,48 @@ export default function AdminPage() {
         {/* Tab 2: Customer Orders */}
         {activeTab === "orders" && (
           <div className="space-y-4">
+            {/* Previous Month Archive PDF Banner */}
+            {latestReport && (
+              <div className="bg-white rounded-2xl border border-red-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-11 h-11 rounded-xl bg-brand-red-light text-brand-red flex items-center justify-center shrink-0 border border-red-100">
+                    <FileText className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-brand-red">
+                      Previous Month&apos;s Archive PDF
+                    </span>
+                    <h3 className="text-sm sm:text-base font-extrabold text-brand-ink truncate">
+                      {latestReport.label} — Orders Report
+                    </h3>
+                    <p className="text-xs text-zinc-500">
+                      <strong>{latestReport.orderCount}</strong> order
+                      {latestReport.orderCount === 1 ? "" : "s"} &bull;{" "}
+                      <strong>{latestReport.totalPairs}</strong> total pairs
+                      (permanently archived in Neon DB)
+                    </p>
+                  </div>
+                </div>
+
+                <a
+                  href={`/api/admin/orders/reports/${encodeURIComponent(
+                    latestReport.reportMonth
+                  )}`}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-red hover:bg-brand-red-dark text-white text-xs font-bold shadow-sm transition-colors shrink-0"
+                >
+                  <Download className="w-4 h-4" />
+                  Download {latestReport.label} PDF
+                </a>
+              </div>
+            )}
+
             {loadingOrders && orders.length === 0 ? (
-              <div className="bg-white p-12 rounded-2xl border border-zinc-200 text-center text-sm text-zinc-500">
-                Loading orders from database...
+              <div className="bg-white rounded-2xl border border-zinc-200">
+                <BrandLoader label="Loading current month's orders..." />
               </div>
             ) : orders.length === 0 ? (
               <div className="bg-white p-12 rounded-2xl border border-zinc-200 text-center text-sm text-zinc-500">
-                No customer orders placed yet.
+                No customer orders placed in the current month yet.
               </div>
             ) : (
               orders.map((order) => {
@@ -660,6 +729,9 @@ export default function AdminPage() {
             )}
           </div>
         )}
+
+        {/* Tab 3: Site Announcement & Celebration Posters */}
+        {activeTab === "site" && <AdminSiteSettings />}
       </div>
 
       {editingProduct && (

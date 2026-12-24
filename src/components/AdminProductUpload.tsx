@@ -14,6 +14,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { uploadImageToCloudinary } from "@/lib/cloudinary";
+import { removeBackgroundToPng } from "@/lib/removeBg";
 import { bulkUpsertProducts, createProduct } from "@/services/adminService";
 import {
   BrandName,
@@ -22,13 +23,14 @@ import {
   StockStatus,
 } from "@/types/catalog";
 
-const BRAND_OPTIONS: BrandName[] = ["Walkaroo", "VKC", "Paragon"];
+const BRAND_OPTIONS: BrandName[] = ["Walkaroo", "VKC", "Paragon", "Others"];
 const CATEGORY_OPTIONS: CategoryName[] = [
-  "Men's Sandals",
-  "Women's Comfort",
-  "EVA Clogs & Slides",
-  "Sports & Casual",
-  "Daily Hawaii",
+  "Mens",
+  "Womens",
+  "EVA",
+  "Shoes",
+  "Hawaii",
+  "Boys",
 ];
 
 function readFileAsDataURL(file: File): Promise<string> {
@@ -44,18 +46,20 @@ function normalizeBrand(val: unknown): BrandName {
   const s = String(val || "").trim().toLowerCase();
   if (s.includes("vkc")) return "VKC";
   if (s.includes("paragon")) return "Paragon";
-  return "Walkaroo";
+  if (s.includes("walkaroo")) return "Walkaroo";
+  return "Others";
 }
 
 function normalizeCategory(val: unknown): CategoryName {
   const s = String(val || "").trim().toLowerCase();
-  if (s.includes("women") || s.includes("ladies")) return "Women's Comfort";
+  if (s.includes("boy") || s.includes("kid")) return "Boys";
+  if (s.includes("women") || s.includes("ladies")) return "Womens";
   if (s.includes("clog") || s.includes("eva") || s.includes("slide"))
-    return "EVA Clogs & Slides";
+    return "EVA";
   if (s.includes("sport") || s.includes("casual") || s.includes("shoe"))
-    return "Sports & Casual";
-  if (s.includes("hawaii") || s.includes("flip")) return "Daily Hawaii";
-  return "Men's Sandals";
+    return "Shoes";
+  if (s.includes("hawaii") || s.includes("flip")) return "Hawaii";
+  return "Mens";
 }
 
 function normalizeStatus(val: unknown): StockStatus {
@@ -82,7 +86,8 @@ export default function AdminProductUpload({
   const [brand, setBrand] = useState<BrandName>("Walkaroo");
   const [sku, setSku] = useState("");
   const [name, setName] = useState("");
-  const [category, setCategory] = useState<CategoryName>("Men's Sandals");
+  const [category, setCategory] = useState<CategoryName>("Mens");
+  const [selectedTags, setSelectedTags] = useState<CategoryName[]>(["Mens"]);
   const [mrp, setMrp] = useState("");
   const [sizeRange, setSizeRange] = useState("6 - 10");
   const [colorsInput, setColorsInput] = useState("Black / Red");
@@ -90,6 +95,8 @@ export default function AdminProductUpload({
   const [description, setDescription] = useState("");
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
+  const [autoCutout, setAutoCutout] = useState(true);
+  const [uploadStatus, setUploadStatus] = useState("");
 
   // Bulk Upload State
   const [parsedPreview, setParsedPreview] = useState<Omit<Product, "id">[]>(
@@ -114,7 +121,20 @@ export default function AdminProductUpload({
     setErrorMsg("");
     setIsUploadingImages(true);
     try {
-      const urls = await Promise.all(filesToUpload.map(uploadImageToCloudinary));
+      const urls: string[] = [];
+      for (let i = 0; i < filesToUpload.length; i++) {
+        let file = filesToUpload[i];
+        const prefix =
+          filesToUpload.length > 1 ? `[${i + 1}/${filesToUpload.length}] ` : "";
+        if (autoCutout) {
+          file = await removeBackgroundToPng(file, (msg) =>
+            setUploadStatus(`${prefix}${msg}`)
+          );
+        }
+        setUploadStatus(`${prefix}Uploading to Cloudinary...`);
+        const url = await uploadImageToCloudinary(file);
+        urls.push(url);
+      }
       setUploadedImages((prev) => [...prev, ...urls].slice(0, 4));
     } catch (err) {
       setErrorMsg(
@@ -124,6 +144,7 @@ export default function AdminProductUpload({
       );
     } finally {
       setIsUploadingImages(false);
+      setUploadStatus("");
       e.target.value = "";
     }
   };
@@ -150,6 +171,7 @@ export default function AdminProductUpload({
         name: name.trim(),
         brand,
         category,
+        tags: selectedTags.length > 0 ? selectedTags : [category],
         mrp: mrp ? Number(mrp) : undefined,
         packSize: 1,
         sizeRange: sizeRange.trim() || "6 - 10",
@@ -225,12 +247,25 @@ export default function AdminProductUpload({
             .map((c) => c.trim())
             .filter(Boolean);
 
+          const normalizedCat = normalizeCategory(r.category || r.Category);
+          const rawTagsStr = String(r.tags || r.Tags || "").trim();
+          const parsedTags: CategoryName[] = rawTagsStr
+            ? [
+                ...new Set(
+                  rawTagsStr
+                    .split(/[|,]/)
+                    .map((t) => normalizeCategory(t))
+                ),
+              ]
+            : [normalizedCat];
+
           const mrpVal = Number(r.mrp || r.MRP || 0);
           return {
             sku: String(r.sku || r.SKU || `SKU-${idx + 1}`).trim().toUpperCase(),
             name: String(r.name || r.Name || "Footwear Item").trim(),
             brand: normalizeBrand(r.brand || r.Brand),
-            category: normalizeCategory(r.category || r.Category),
+            category: normalizedCat,
+            tags: parsedTags,
             mrp: Number.isFinite(mrpVal) && mrpVal > 0 ? Math.round(mrpVal) : undefined,
             packSize: 1,
             sizeRange: String(r.sizeRange || r.SizeRange || "6 - 10").trim(),
@@ -391,6 +426,40 @@ export default function AdminProductUpload({
             </div>
           </div>
 
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold text-brand-ink">
+              Category Tags (select one or more)
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {CATEGORY_OPTIONS.map((tag) => {
+                const active = selectedTags.includes(tag);
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => {
+                      setSelectedTags((prev) => {
+                        const next = prev.includes(tag)
+                          ? prev.filter((t) => t !== tag)
+                          : [...prev, tag];
+                        const safe = next.length > 0 ? next : [tag];
+                        if (!safe.includes(category)) setCategory(safe[0]);
+                        return safe;
+                      });
+                    }}
+                    className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
+                      active
+                        ? "bg-brand-red text-white border-brand-red"
+                        : "bg-white text-zinc-600 border-zinc-200 hover:border-brand-red"
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-brand-ink mb-1">
@@ -480,7 +549,7 @@ export default function AdminProductUpload({
                 {isUploadingImages ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 text-brand-red animate-spin" />
-                    Uploading to Cloudinary...
+                    {uploadStatus || "Processing..."}
                   </>
                 ) : (
                   <>
@@ -498,6 +567,18 @@ export default function AdminProductUpload({
                 />
               </label>
             </div>
+
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={autoCutout}
+                onChange={(e) => setAutoCutout(e.target.checked)}
+                className="w-3.5 h-3.5 accent-brand-red rounded"
+              />
+              <span>
+                Auto-remove background (transparent PNG cutout)
+              </span>
+            </label>
 
             {uploadedImages.length > 0 && (
               <div className="flex flex-wrap gap-2">

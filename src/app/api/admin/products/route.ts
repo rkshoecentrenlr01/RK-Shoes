@@ -12,6 +12,7 @@ interface CreateProductBody {
   name?: string;
   brand?: BrandName;
   category?: CategoryName;
+  tags?: CategoryName[];
   mrp?: number;
   packSize?: number;
   sizeRange?: string;
@@ -30,7 +31,11 @@ export async function POST(req: NextRequest) {
     const sku = (body.sku || "").trim().toUpperCase();
     const name = (body.name || "").trim();
     const brand = (body.brand || "Walkaroo").trim();
-    const category = (body.category || "Men's Sandals").trim();
+    const category = (body.category || "Mens").trim();
+    const tags =
+      Array.isArray(body.tags) && body.tags.length > 0
+        ? [...new Set(body.tags.map((t) => String(t).trim()).filter(Boolean))]
+        : [category];
     const mrp =
       body.mrp !== undefined && Number(body.mrp) > 0
         ? Math.round(Number(body.mrp))
@@ -60,20 +65,19 @@ export async function POST(req: NextRequest) {
     }
 
     const sql = getSql();
-    await sql`ALTER TABLE products ADD COLUMN IF NOT EXISTS mrp INTEGER`;
 
     const rows = (await sql`
       INSERT INTO products (
-        sku, name, brand, category, mrp, pack_size, size_range,
+        sku, name, brand, category, tags, mrp, pack_size, size_range,
         colors, status, images, is_new_arrival, is_best_seller, description
       )
       VALUES (
-        ${sku}, ${name}, ${brand}, ${category}, ${mrp}, ${packSize}, ${sizeRange},
+        ${sku}, ${name}, ${brand}, ${category}, ${tags}, ${mrp}, ${packSize}, ${sizeRange},
         ${colors}, ${status}, ${images}, ${isNewArrival}, ${isBestSeller}, ${description}
       )
       RETURNING
-        id, sku, name, brand, category, mrp, pack_size, size_range,
-        colors, status, images, is_new_arrival, is_best_seller, description
+        id, sku, name, brand, category, tags, mrp, pack_size, size_range,
+        colors, stock_matrix, status, images, is_new_arrival, is_best_seller, description
     `) as ProductRow[];
 
     return NextResponse.json(

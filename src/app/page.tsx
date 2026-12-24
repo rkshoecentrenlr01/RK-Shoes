@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Layers, ShoppingCart } from "lucide-react";
 import CatalogSection from "@/components/CatalogSection";
+import CelebrationBanner from "@/components/CelebrationBanner";
 import { BrandName } from "@/types/catalog";
 
 export default function HomePage() {
@@ -10,6 +11,9 @@ export default function HomePage() {
 
   return (
     <div>
+      {/* Admin-Uploaded Celebration Poster Banner (Auto-hides when none exist) */}
+      <CelebrationBanner />
+
       {/* Main Live Catalog — Opens Directly on All Screen Sizes */}
       <CatalogSection
         selectedBrand={selectedBrand}
@@ -18,7 +22,7 @@ export default function HomePage() {
 
       {/* How to Order */}
       <section className="bg-zinc-50 border-t border-zinc-200 py-10 sm:py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
             <span className="text-xs font-bold uppercase tracking-widest text-brand-red">
               How to Order
