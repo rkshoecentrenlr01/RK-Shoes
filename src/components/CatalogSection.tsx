@@ -340,7 +340,12 @@ export default function CatalogSection({
                         <span className="px-2 py-0.5 rounded bg-brand-red text-white text-[10px] font-extrabold uppercase tracking-wider w-fit">
                           {product.brand}
                         </span>
-                        {product.isNewArrival && (
+                        {product.isFeatured && (
+                          <span className="px-2 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold uppercase tracking-wider w-fit shadow-sm">
+                            Featured
+                          </span>
+                        )}
+                        {product.isNewArrival && !product.isFeatured && (
                           <span className="px-2 py-0.5 rounded bg-brand-ink text-white text-[10px] font-bold uppercase tracking-wider w-fit">
                             New Lot
                           </span>

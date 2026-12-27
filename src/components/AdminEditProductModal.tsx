@@ -56,7 +56,7 @@ export default function AdminEditProductModal({
   const [status, setStatus] = useState<StockStatus>(product.status);
   const [isNewArrival, setIsNewArrival] = useState(Boolean(product.isNewArrival));
   const [description, setDescription] = useState(product.description || "");
-  const [images, setImages] = useState<string[]>(product.images.slice(0, 4));
+  const [images, setImages] = useState<string[]>(product.images.slice(0, 8));
   const [stockMatrix, setStockMatrix] = useState<
     Record<string, Record<string, boolean>>
   >(() => product.stockMatrix || {});
@@ -114,8 +114,8 @@ export default function AdminEditProductModal({
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
-    if (images.length + files.length > 4) {
-      setErrorMsg("Maximum 4 images allowed per product.");
+    if (images.length + files.length > 8) {
+      setErrorMsg("Maximum 8 images allowed per product.");
       e.target.value = "";
       return;
     }
@@ -136,7 +136,7 @@ export default function AdminEditProductModal({
         const url = await uploadImageToCloudinary(file);
         uploadedUrls.push(url);
       }
-      setImages((prev) => [...prev, ...uploadedUrls].slice(0, 4));
+      setImages((prev) => [...prev, ...uploadedUrls].slice(0, 8));
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Image upload failed.");
     } finally {
@@ -171,7 +171,7 @@ export default function AdminEditProductModal({
         status,
         isNewArrival,
         description: description.trim(),
-        images: images.length > 0 ? images.slice(0, 4) : ["/images/prod-sandal.jpg"],
+        images: images.length > 0 ? images.slice(0, 8) : ["/images/prod-sandal.jpg"],
         stockMatrix,
       });
       onSaved(updated);
@@ -427,9 +427,9 @@ export default function AdminEditProductModal({
               <div className="space-y-2 pt-2 border-t border-zinc-100">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-brand-ink">
-                    Product Images ({images.length}/4)
+                    Product Images ({images.length}/8)
                   </span>
-                  {images.length < 4 && (
+                  {images.length < 8 && (
                     <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-bold text-brand-ink cursor-pointer">
                       {uploading ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -449,7 +449,7 @@ export default function AdminEditProductModal({
                   )}
                 </div>
 
-                {images.length < 4 && (
+                {images.length < 8 && (
                   <label className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-700 cursor-pointer">
                     <input
                       type="checkbox"

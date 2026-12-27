@@ -114,9 +114,9 @@ export default function AdminProductUpload({
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
-    const remaining = Math.max(0, 4 - uploadedImages.length);
+    const remaining = Math.max(0, 8 - uploadedImages.length);
     if (remaining === 0) {
-      setErrorMsg("Maximum 4 images allowed per product.");
+      setErrorMsg("Maximum 8 images allowed per product.");
       e.target.value = "";
       return;
     }
@@ -139,7 +139,7 @@ export default function AdminProductUpload({
         const url = await uploadImageToCloudinary(file);
         urls.push(url);
       }
-      setUploadedImages((prev) => [...prev, ...urls].slice(0, 4));
+      setUploadedImages((prev) => [...prev, ...urls].slice(0, 8));
     } catch (err) {
       setErrorMsg(
         err instanceof Error
@@ -181,7 +181,7 @@ export default function AdminProductUpload({
         sizeRange: sizeRange.trim() || "6 - 10",
         colors: colors.length > 0 ? colors : ["Standard"],
         status,
-        images: combinedImages.slice(0, 4),
+        images: combinedImages.slice(0, 8),
         isNewArrival: true,
         description:
           description.trim() || `${brand} ${name.trim()} wholesale footwear.`,
@@ -278,7 +278,7 @@ export default function AdminProductUpload({
             sizeRange: String(r.sizeRange || r.SizeRange || "6 - 10").trim(),
             colors: rawColors.length > 0 ? rawColors : ["Standard"],
             status: normalizeStatus(r.status || r.Status),
-            images: resolvedImages.slice(0, 4),
+            images: resolvedImages.slice(0, 8),
             isNewArrival: true,
             description: String(
               r.description || r.Description || "Wholesale footwear item."

@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
       : "AVAILABLE";
     const images =
       Array.isArray(body.images) && body.images.length > 0
-        ? body.images.map((u) => u.trim()).filter(Boolean).slice(0, 4)
+        ? body.images.map((u) => u.trim()).filter(Boolean).slice(0, 8)
         : ["/images/prod-sandal.jpg"];
     const isNewArrival = body.isNewArrival ?? true;
     const isBestSeller = body.isBestSeller ?? false;
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
       )
       RETURNING
         id, sku, name, brand, category, tags, mrp, pack_size, size_range,
-        colors, stock_matrix, status, images, is_new_arrival, is_best_seller, description
+        colors, stock_matrix, status, images, is_new_arrival, is_best_seller, is_featured, description
     `) as ProductRow[];
 
     return NextResponse.json(

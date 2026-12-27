@@ -14,6 +14,10 @@ const MIGRATIONS: Migration[] = [
     id: "001_mrp_numeric_2dp",
     sql: `ALTER TABLE products ALTER COLUMN mrp TYPE NUMERIC(10, 2) USING mrp::numeric(10, 2)`,
   },
+  {
+    id: "002_is_featured",
+    sql: `ALTER TABLE products ADD COLUMN IF NOT EXISTS is_featured BOOLEAN NOT NULL DEFAULT FALSE`,
+  },
 ];
 
 let migrationPromise: Promise<void> | null = null;

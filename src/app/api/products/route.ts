@@ -82,10 +82,10 @@ export async function GET(req: NextRequest) {
     const dataQuery = `
       SELECT
         id, sku, name, brand, category, tags, mrp, pack_size, size_range,
-        colors, stock_matrix, status, images, is_new_arrival, is_best_seller, description
+        colors, stock_matrix, status, images, is_new_arrival, is_best_seller, is_featured, description
       FROM products
       ${whereClause}
-      ORDER BY created_at DESC, id DESC
+      ORDER BY is_featured DESC, created_at DESC, id DESC
       LIMIT $${dataParams.length - 1} OFFSET $${dataParams.length}
     `;
 

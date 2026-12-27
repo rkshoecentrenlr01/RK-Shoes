@@ -47,6 +47,7 @@ export interface Product {
   images: string[];
   isNewArrival?: boolean;
   isBestSeller?: boolean;
+  isFeatured?: boolean;
   description: string;
 }
 

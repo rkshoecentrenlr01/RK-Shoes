@@ -22,6 +22,7 @@ interface UpdateProductBody {
   images?: string[];
   isNewArrival?: boolean;
   isBestSeller?: boolean;
+  isFeatured?: boolean;
   description?: string;
 }
 
@@ -86,7 +87,7 @@ export async function PATCH(
       updates.push(`status = $${values.length}`);
     }
     if (Array.isArray(body.images) && body.images.length > 0) {
-      values.push(body.images.map((u) => u.trim()).filter(Boolean).slice(0, 4));
+      values.push(body.images.map((u) => u.trim()).filter(Boolean).slice(0, 8));
       updates.push(`images = $${values.length}`);
     }
     if (typeof body.isNewArrival === "boolean") {
@@ -96,6 +97,28 @@ export async function PATCH(
     if (typeof body.isBestSeller === "boolean") {
       values.push(body.isBestSeller);
       updates.push(`is_best_seller = $${values.length}`);
+    }
+    if (typeof body.isFeatured === "boolean") {
+      if (body.isFeatured) {
+        const featuredCountSql = getSql();
+        await ensureMigrations();
+        const cntRows = (await featuredCountSql`
+          SELECT COUNT(*)::int AS cnt
+          FROM products
+          WHERE is_featured = TRUE AND id <> ${productId}
+        `) as { cnt: number }[];
+        if ((cntRows[0]?.cnt ?? 0) >= 15) {
+          return NextResponse.json(
+            {
+              error:
+                "Maximum of 15 products can be featured. Un-feature an existing item first.",
+            },
+            { status: 409 }
+          );
+        }
+      }
+      values.push(body.isFeatured);
+      updates.push(`is_featured = $${values.length}`);
     }
     if (body.description !== undefined) {
       values.push(body.description.trim());
@@ -120,7 +143,7 @@ export async function PATCH(
       WHERE id = $${values.length}
       RETURNING
         id, sku, name, brand, category, tags, mrp, pack_size, size_range,
-        colors, stock_matrix, status, images, is_new_arrival, is_best_seller, description
+        colors, stock_matrix, status, images, is_new_arrival, is_best_seller, is_featured, description
     `;
 
     const rows = (await sql.query(query, values)) as ProductRow[];

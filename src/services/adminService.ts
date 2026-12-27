@@ -23,6 +23,7 @@ export interface CreateProductInput {
   images: string[];
   isNewArrival?: boolean;
   isBestSeller?: boolean;
+  isFeatured?: boolean;
   description: string;
 }
 

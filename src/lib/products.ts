@@ -16,6 +16,7 @@ export interface ProductRow {
   images: string[];
   is_new_arrival: boolean;
   is_best_seller: boolean;
+  is_featured?: boolean | null;
   description: string;
 }
 
@@ -57,10 +58,11 @@ export function mapProductRow(row: ProductRow): Product {
     status: row.status as StockStatus,
     images:
       Array.isArray(row.images) && row.images.length > 0
-        ? row.images.slice(0, 4)
+        ? row.images.slice(0, 8)
         : ["/images/prod-sandal.jpg"],
     isNewArrival: Boolean(row.is_new_arrival),
     isBestSeller: Boolean(row.is_best_seller),
+    isFeatured: Boolean(row.is_featured),
     description: row.description || "",
   };
 }

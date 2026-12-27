@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
         : "AVAILABLE";
       const images =
         Array.isArray(r.images) && r.images.length > 0
-          ? [...new Set(r.images.map((u) => u.trim()).filter(Boolean))].slice(0, 4)
+          ? [...new Set(r.images.map((u) => u.trim()).filter(Boolean))].slice(0, 8)
           : ["/images/prod-sandal.jpg"];
       const description = String(r.description || "").trim();
 

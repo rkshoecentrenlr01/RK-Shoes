@@ -20,6 +20,7 @@ import {
   Megaphone,
   Eye,
   EyeOff,
+  Star,
 } from "lucide-react";
 import {
   BrandName,
@@ -209,6 +210,32 @@ export default function AdminPage() {
     } catch (err) {
       setAdminError(
         err instanceof Error ? err.message : "Failed to update status."
+      );
+    }
+  };
+
+  const featuredCount = useMemo(
+    () => products.filter((p) => p.isFeatured).length,
+    [products]
+  );
+
+  const handleToggleFeatured = async (product: Product) => {
+    setAdminError("");
+    const nextValue = !product.isFeatured;
+    if (nextValue && featuredCount >= 15) {
+      setAdminError(
+        "Maximum of 15 products can be featured. Un-feature an existing item first."
+      );
+      return;
+    }
+    try {
+      const updated = await updateProduct(product.id, { isFeatured: nextValue });
+      setProducts((prev) =>
+        prev.map((p) => (p.id === updated.id ? updated : p))
+      );
+    } catch (err) {
+      setAdminError(
+        err instanceof Error ? err.message : "Failed to update featured status."
       );
     }
   };
@@ -465,6 +492,10 @@ export default function AdminPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-amber-50 text-amber-700 border border-amber-200 mr-1">
+                  <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                  Featured: {featuredCount}/15
+                </span>
                 {(["All", "Walkaroo", "VKC", "Paragon", "Others"] as const).map((b) => (
                   <button
                     key={b}
@@ -504,6 +535,12 @@ export default function AdminPage() {
                         <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-brand-red text-white">
                           {product.brand}
                         </span>
+                        {product.isFeatured && (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
+                            <Star className="w-2.5 h-2.5 fill-amber-500 text-amber-500" />
+                            Featured
+                          </span>
+                        )}
                         <span className="text-xs font-bold text-zinc-500">
                           {product.sku}
                         </span>
@@ -554,6 +591,32 @@ export default function AdminPage() {
                         );
                       })}
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleToggleFeatured(product)}
+                      className={`p-2.5 rounded-xl border transition-colors shrink-0 ${
+                        product.isFeatured
+                          ? "border-amber-300 bg-amber-50 text-amber-600 hover:bg-amber-100"
+                          : "border-zinc-200 text-zinc-400 hover:text-amber-600 hover:border-amber-300 hover:bg-amber-50/50"
+                      }`}
+                      title={
+                        product.isFeatured
+                          ? `Remove ${product.sku} from Featured (${featuredCount}/15)`
+                          : `Mark ${product.sku} as Featured (${featuredCount}/15)`
+                      }
+                      aria-label={
+                        product.isFeatured
+                          ? `Unfeature ${product.name}`
+                          : `Feature ${product.name}`
+                      }
+                    >
+                      <Star
+                        className={`w-4 h-4 ${
+                          product.isFeatured ? "fill-amber-500 text-amber-500" : ""
+                        }`}
+                      />
+                    </button>
 
                     <button
                       type="button"
