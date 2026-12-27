@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS products (
   brand VARCHAR(32) NOT NULL,
   category VARCHAR(64) NOT NULL,
   tags TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
-  mrp INTEGER,
+  mrp NUMERIC(10, 2),
   pack_size INTEGER NOT NULL DEFAULT 1,
   size_range VARCHAR(32) NOT NULL DEFAULT '6 - 10',
   colors TEXT[] NOT NULL DEFAULT ARRAY['Standard']::TEXT[],

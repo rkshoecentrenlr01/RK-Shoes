@@ -270,7 +270,10 @@ export default function AdminProductUpload({
             brand: normalizeBrand(r.brand || r.Brand),
             category: normalizedCat,
             tags: parsedTags,
-            mrp: Number.isFinite(mrpVal) && mrpVal > 0 ? Math.round(mrpVal) : undefined,
+            mrp:
+              Number.isFinite(mrpVal) && mrpVal > 0
+                ? Math.round(mrpVal * 100) / 100
+                : undefined,
             packSize: 1,
             sizeRange: String(r.sizeRange || r.SizeRange || "6 - 10").trim(),
             colors: rawColors.length > 0 ? rawColors : ["Standard"],
@@ -504,9 +507,10 @@ export default function AdminProductUpload({
               <input
                 type="number"
                 min={0}
+                step="0.01"
                 value={mrp}
                 onChange={(e) => setMrp(e.target.value)}
-                placeholder="e.g. 299"
+                placeholder="e.g. 299.00"
                 className="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 focus:outline-none focus:border-brand-red"
               />
             </div>

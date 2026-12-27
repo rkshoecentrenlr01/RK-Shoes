@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSql } from "@/lib/db";
+import { ensureMigrations } from "@/lib/migrate";
 import { StockStatus } from "@/types/catalog";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    await ensureMigrations();
     const sql = getSql();
 
     let upsertedCount = 0;
@@ -52,7 +54,10 @@ export async function POST(req: NextRequest) {
           ? [...new Set(r.tags.map((t) => String(t).trim()).filter(Boolean))]
           : [category];
       const mrpNum = Number(r.mrp);
-      const mrp = Number.isFinite(mrpNum) && mrpNum > 0 ? Math.round(mrpNum) : null;
+      const mrp =
+        Number.isFinite(mrpNum) && mrpNum > 0
+          ? Math.round(mrpNum * 100) / 100
+          : null;
       const sizeRange = String(r.sizeRange || "6 - 10").trim();
       const colors =
         Array.isArray(r.colors) && r.colors.length > 0

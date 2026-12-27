@@ -162,7 +162,10 @@ export default function AdminEditProductModal({
         brand,
         category,
         tags: selectedTags.length > 0 ? selectedTags : [category],
-        mrp: Number.isFinite(mrpNum) && mrpNum > 0 ? Math.round(mrpNum) : undefined,
+        mrp:
+          Number.isFinite(mrpNum) && mrpNum > 0
+            ? Math.round(mrpNum * 100) / 100
+            : undefined,
         sizeRange: sizeRange.trim() || "6 - 10",
         colors: parsedColors,
         status,
@@ -263,9 +266,10 @@ export default function AdminEditProductModal({
                   <input
                     type="number"
                     min={0}
+                    step="0.01"
                     value={mrp}
                     onChange={(e) => setMrp(e.target.value)}
-                    placeholder="e.g. 299"
+                    placeholder="e.g. 299.00"
                     className="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 focus:outline-none focus:border-brand-red"
                   />
                 </div>

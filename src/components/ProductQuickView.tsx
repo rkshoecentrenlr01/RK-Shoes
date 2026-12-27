@@ -5,6 +5,7 @@ import { X, Plus, Minus, ShoppingBag, Check } from "lucide-react";
 import { Product } from "@/types/catalog";
 import { useStore } from "@/context/StoreContext";
 import { parseSizeList, sumSizeQuantities } from "@/lib/sizes";
+import { formatMrp } from "@/lib/products";
 import ProductImageCarousel from "./ProductImageCarousel";
 
 const CARD_BG_STYLE: React.CSSProperties = {
@@ -114,9 +115,9 @@ export default function ProductQuickView({
               {product.name}
             </h3>
 
-            {typeof product.mrp === "number" && product.mrp > 0 && (
+            {product.mrp != null && Number(product.mrp) > 0 && (
               <p className="text-base font-extrabold text-brand-red">
-                MRP ₹{product.mrp}
+                MRP ₹{formatMrp(product.mrp)}
               </p>
             )}
 

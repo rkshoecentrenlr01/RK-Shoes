@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSql } from "@/lib/db";
+import { ensureMigrations } from "@/lib/migrate";
 import { mapProductRow, ProductRow } from "@/lib/products";
 import { BrandName, CategoryName, StockStatus } from "@/types/catalog";
 
@@ -60,7 +61,8 @@ export async function PATCH(
       updates.push(`tags = $${values.length}`);
     }
     if (body.mrp !== undefined) {
-      const m = Number(body.mrp) > 0 ? Math.round(Number(body.mrp)) : null;
+      const m =
+        Number(body.mrp) > 0 ? Math.round(Number(body.mrp) * 100) / 100 : null;
       values.push(m);
       updates.push(`mrp = $${values.length}`);
     }
@@ -110,6 +112,7 @@ export async function PATCH(
     updates.push(`updated_at = NOW()`);
     values.push(productId);
 
+    await ensureMigrations();
     const sql = getSql();
     const query = `
       UPDATE products
@@ -149,6 +152,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Invalid product ID." }, { status: 400 });
     }
 
+    await ensureMigrations();
     const sql = getSql();
     const rows = (await sql`
       DELETE FROM products

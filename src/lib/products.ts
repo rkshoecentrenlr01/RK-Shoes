@@ -7,7 +7,7 @@ export interface ProductRow {
   brand: string;
   category: string;
   tags?: string[] | null;
-  mrp: number | null;
+  mrp: number | string | null;
   pack_size: number;
   size_range: string;
   colors: string[];
@@ -43,7 +43,10 @@ export function mapProductRow(row: ProductRow): Product {
       Array.isArray(row.tags) && row.tags.length > 0
         ? (row.tags as CategoryName[])
         : [row.category as CategoryName],
-    mrp: typeof row.mrp === "number" ? row.mrp : undefined,
+    mrp:
+      row.mrp !== null && row.mrp !== undefined && Number(row.mrp) > 0
+        ? Number(row.mrp)
+        : undefined,
     packSize: row.pack_size,
     sizeRange: row.size_range,
     colors: Array.isArray(row.colors) && row.colors.length > 0 ? row.colors : ["Standard"],
@@ -60,4 +63,14 @@ export function mapProductRow(row: ProductRow): Product {
     isBestSeller: Boolean(row.is_best_seller),
     description: row.description || "",
   };
+}
+
+/**
+ * Formats MRP as a whole number when paise is .00 (e.g. 249.00 -> "249"),
+ * and always shows 2 decimal places when non-zero paise exists (e.g. 249.5 -> "249.50").
+ */
+export function formatMrp(value: number | string | null | undefined): string {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num <= 0) return "";
+  return Number.isInteger(num) ? String(num) : num.toFixed(2);
 }

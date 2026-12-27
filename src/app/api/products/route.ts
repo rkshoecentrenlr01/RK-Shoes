@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSql } from "@/lib/db";
+import { ensureMigrations } from "@/lib/migrate";
 import { mapProductRow, ProductRow } from "@/lib/products";
 import { INITIAL_PRODUCTS } from "@/data/catalog";
 
@@ -7,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
+    await ensureMigrations();
     const sql = getSql();
     const { searchParams } = req.nextUrl;
 

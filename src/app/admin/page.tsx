@@ -18,6 +18,8 @@ import {
   FileText,
   Download,
   Megaphone,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import {
   BrandName,
@@ -28,6 +30,7 @@ import {
   StockStatus,
 } from "@/types/catalog";
 import { fetchProducts } from "@/services/productService";
+import { formatMrp } from "@/lib/products";
 import {
   deleteProduct,
   fetchAdminOrders,
@@ -80,6 +83,7 @@ export default function AdminPage() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
@@ -288,14 +292,28 @@ export default function AdminPage() {
               <label className="block text-xs font-bold text-brand-ink mb-1.5">
                 Password
               </label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-zinc-200 focus:outline-none focus:border-brand-red"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full pl-3.5 pr-11 py-2.5 text-sm rounded-xl border border-zinc-200 focus:outline-none focus:border-brand-red"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-zinc-400 hover:text-brand-ink hover:bg-zinc-100 transition-colors"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
             </div>
 
             {loginError && (
@@ -492,9 +510,9 @@ export default function AdminPage() {
                         <span className="text-xs text-zinc-400">
                           • {product.sizeRange}
                         </span>
-                        {product.mrp != null && product.mrp > 0 && (
+                        {product.mrp != null && Number(product.mrp) > 0 && (
                           <span className="text-xs font-extrabold text-brand-red">
-                            • MRP &#8377;{product.mrp}
+                            • MRP &#8377;{formatMrp(product.mrp)}
                           </span>
                         )}
                       </div>

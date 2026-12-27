@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import { getSql } from "@/lib/db";
+import { formatMrp } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ interface ExportRow {
   category: string;
   tags: string[] | null;
   size_range: string;
-  mrp: number | null;
+  mrp: number | string | null;
   colors: string[] | null;
   status: string;
   images: string[] | null;
@@ -34,7 +35,7 @@ export async function GET() {
       category: r.category,
       tags: Array.isArray(r.tags) && r.tags.length > 0 ? r.tags.join(", ") : r.category,
       sizeRange: r.size_range || "6 - 10",
-      mrp: typeof r.mrp === "number" && r.mrp > 0 ? r.mrp : "",
+      mrp: formatMrp(r.mrp),
       colors: Array.isArray(r.colors) ? r.colors.join(", ") : "Standard",
       status: r.status || "AVAILABLE",
       images: Array.isArray(r.images) ? r.images.join("|") : "",

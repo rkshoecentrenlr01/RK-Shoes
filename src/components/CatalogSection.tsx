@@ -18,7 +18,7 @@ import {
   Product,
   StockStatus,
 } from "@/types/catalog";
-import { ProductPagination } from "@/lib/products";
+import { formatMrp, ProductPagination } from "@/lib/products";
 import { fetchProducts } from "@/services/productService";
 import ProductQuickView from "./ProductQuickView";
 import ProductImageCarousel from "./ProductImageCarousel";
@@ -403,9 +403,9 @@ export default function CatalogSection({
                           {product.name}
                         </h3>
 
-                        {product.mrp != null && product.mrp > 0 && (
+                        {product.mrp != null && Number(product.mrp) > 0 && (
                           <p className="text-[11px] sm:text-xs font-extrabold text-brand-red">
-                            MRP &#8377;{product.mrp}
+                            MRP &#8377;{formatMrp(product.mrp)}
                           </p>
                         )}
 

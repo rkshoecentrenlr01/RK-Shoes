@@ -19,11 +19,17 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  let body: { email?: string; password?: string };
   try {
-    const body = (await req.json()) as {
-      email?: string;
-      password?: string;
-    };
+    body = (await req.json()) as { email?: string; password?: string };
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid request payload." },
+      { status: 400 }
+    );
+  }
+
+  try {
 
     const inputEmail = (body.email || "").trim().toLowerCase();
     const inputPassword = body.password || "";
@@ -96,10 +102,10 @@ export async function POST(req: NextRequest) {
     });
 
     return res;
-  } catch {
-    return NextResponse.json(
-      { error: "Invalid request payload." },
-      { status: 400 }
-    );
+  } catch (err) {
+    console.error("Admin login error:", err);
+    const message =
+      err instanceof Error ? err.message : "Unable to reach authentication database.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

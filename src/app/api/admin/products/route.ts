@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSql } from "@/lib/db";
+import { ensureMigrations } from "@/lib/migrate";
 import { mapProductRow, ProductRow } from "@/lib/products";
 import { BrandName, CategoryName, StockStatus } from "@/types/catalog";
 
@@ -38,7 +39,7 @@ export async function POST(req: NextRequest) {
         : [category];
     const mrp =
       body.mrp !== undefined && Number(body.mrp) > 0
-        ? Math.round(Number(body.mrp))
+        ? Math.round(Number(body.mrp) * 100) / 100
         : null;
     const packSize = Number(body.packSize) > 0 ? Math.floor(Number(body.packSize)) : 1;
     const sizeRange = (body.sizeRange || "6 - 10").trim();
@@ -64,6 +65,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    await ensureMigrations();
     const sql = getSql();
 
     const rows = (await sql`
