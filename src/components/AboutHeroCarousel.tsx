@@ -26,10 +26,19 @@ const ABOUT_SLIDES = [
     src: "/images/about-3.png",
     alt: "RK Shoes team and distribution partners",
     caption: "Our Distribution Team",
-    // Wide crimson card spanning behind all 6 team members
+    // Wide crimson card spanning behind all 5 team members
     bgClass: "left-1/2 -translate-x-1/2 bottom-0 w-[94%] h-[76%]",
     imgClass: "h-[90%] w-auto object-contain object-bottom translate-y-2",
     maskStop: "72%",
+  },
+  {
+    src: "/images/about-4.png",
+    alt: "RK Shoe Company Walk Infinite 2026 appreciation award",
+    caption: "Walk Infinite 2026 Award",
+    // Tall centered crimson card tailored for the solo vertical award portrait
+    bgClass: "left-1/2 -translate-x-1/2 bottom-0 w-[56%] sm:w-[50%] h-[88%]",
+    imgClass: "h-[98%] w-auto object-contain object-bottom",
+    maskStop: "82%",
   },
 ];
 
