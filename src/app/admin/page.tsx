@@ -717,10 +717,12 @@ export default function AdminPage() {
                           {order.shopName}
                         </p>
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500 mt-1">
-                          <span className="inline-flex items-center gap-1">
-                            <Mail className="w-3.5 h-3.5 text-brand-red" />
-                            {order.email}
-                          </span>
+                          {order.email && (
+                            <span className="inline-flex items-center gap-1">
+                              <Mail className="w-3.5 h-3.5 text-brand-red" />
+                              {order.email}
+                            </span>
+                          )}
                           <span className="inline-flex items-center gap-1">
                             <Phone className="w-3.5 h-3.5 text-brand-red" />
                             {order.phone}
@@ -736,6 +738,12 @@ export default function AdminPage() {
                             })}
                           </span>
                         </div>
+                        {order.notes && (
+                          <p className="inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 text-xs font-semibold text-brand-ink">
+                            <Truck className="w-3.5 h-3.5 text-brand-red shrink-0" />
+                            <span>{order.notes}</span>
+                          </p>
+                        )}
                       </div>
 
                       {/* Order Status Update */}

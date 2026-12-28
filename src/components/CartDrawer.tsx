@@ -29,6 +29,7 @@ export default function CartDrawer() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
+  const [deliveryPartner, setDeliveryPartner] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -122,6 +123,9 @@ export default function CartDrawer() {
         email: trimmedEmail,
         phone: phoneDigits,
         city: city.trim(),
+        notes: deliveryPartner.trim()
+          ? `Preferred Logistics: ${deliveryPartner.trim()}`
+          : undefined,
         items,
       });
 
@@ -132,6 +136,7 @@ export default function CartDrawer() {
       setEmail("");
       setPhone("");
       setCity("");
+      setDeliveryPartner("");
     } catch (err) {
       setSubmitError(
         err instanceof Error ? err.message : "Failed to submit order."
@@ -449,6 +454,18 @@ export default function CartDrawer() {
                       </p>
                     )}
                   </div>
+                </div>
+
+                <div>
+                  <input
+                    type="text"
+                    maxLength={100}
+                    form="direct-order-form"
+                    placeholder="Preferred Delivery Partner / Logistics (Optional)"
+                    value={deliveryPartner}
+                    onChange={(e) => setDeliveryPartner(e.target.value)}
+                    className="w-full px-3 py-2.5 text-sm rounded-lg border border-zinc-200 focus:outline-none focus:border-brand-red transition-colors"
+                  />
                 </div>
               </div>
             </>
